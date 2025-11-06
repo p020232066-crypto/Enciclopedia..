@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Enciclopedia de Lenguajes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --html:#a8d1ff; --css:#ffc1d3; --javascript:#ffb8b8; --python:#d0b3ff; --ruby:#e0c8ff;
+      --php:#c5f0d2; --c:#ffe4c4; --cpp:#ffd8b6; --java:#b8f0e6; --csharp:#d4f5d0; --swift:#e6d4ff;
+    }
+    @keyframes bgShift{
+      0%{background:var(--html)} 9%{background:var(--css)} 18%{background:var(--javascript)}
+      27%{background:var(--python)} 36%{background:var(--ruby)} 45%{background:var(--php)}
+      54%{background:var(--c)} 63%{background:var(--cpp)} 72%{background:var(--java)}
+      81%{background:var(--csharp)} 90%{background:var(--swift)} 100%{background:var(--html)}
+    }
+    body{margin:0;font-family:"Segoe UI",sans-serif;color:#2c2c2c;animation:bgShift 3s infinite;background-size:400% 400%}
+    header{background:rgba(255,255,255,.2);backdrop-filter:blur(10px);padding:25px;text-align:center;font-size:32px;font-family:'Playfair Display',serif;font-style:italic;font-weight:700;letter-spacing:2px;border-bottom:2px solid rgba(255,255,255,.3);color:#000;text-shadow:0 0 8px rgba(255,255,255,0.8),0 0 15px rgba(255,255,255,0.6)}
+    .logos{display:flex;justify-content:center;gap:20px;margin-bottom:10px;align-items:center}
+    .logos img,.logo-upload{height:40px;width:auto;filter:drop-shadow(0 0 4px rgba(0,0,0,0.2));cursor:pointer}
+    .logo-upload{width:40px;height:40px;border:2px dashed #ccc;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(255,255,255,.5);position:relative;overflow:hidden}
+    .logo-upload img{width:100%;height:100%;object-fit:contain;display:none}
+    #uploadText{font-size:24px;color:#666}
+    #search{display:block;margin:20px auto;padding:12px;width:90%;max-width:400px;border-radius:25px;border:none;font-size:16px;text-align:center;background:rgba(255,255,255,.9);color:#333}
+    .section-title{text-align:center;margin:30px 0 10px;font-size:22px;font-weight:bold;color:#2c2c2c;text-shadow:1px 1px 2px rgba(255,255,255,.5)}
+    .container{display:flex;overflow-x:auto;padding:10px 20px 20px;gap:20px}
+    .card{border-radius:16px;min-width:220px;padding:20px;box-shadow:0 4px 15px rgba(0,0,0,.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.4);transition:transform .3s ease,box-shadow .3s ease;color:#2c2c2c;cursor:pointer;text-align:center}
+    .card:hover{transform:scale(1.05) rotate(1deg);box-shadow:0 8px 25px rgba(0,0,0,.2)}
+    .card img{width:60px;height:60px;margin-bottom:10px;filter:drop-shadow(0 0 4px rgba(0,0,0,0.2))}
+    .card h3{margin:0;font-size:20px;font-weight:bold}
+    .hidden{display:none}
+    .modal{display:none;position:fixed;z-index:999;left:0;top:0;width:100%;height:100%;overflow:auto;background:rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+    .modal-content{background:#fff;margin:5% auto;padding:25px;border-radius:20px;width:90%;max-width:700px;max-height:80vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+    .close{color:#aaa;float:right;font-size:28px;font-weight:bold;cursor:pointer}
+    .close:hover{color:#000}
+    .tabs{position:fixed;bottom:0;width:100%;display:flex;justify-content:space-around;background:rgba(255,255,255,.3);backdrop-filter:blur(10px);border-top:2px solid rgba(255,255,255,.4)}
+    .tabs button{flex:1;padding:15px;background:none;border:none;color:#2c2c2c;font-size:16px;cursor:pointer;transition:background .3s}
+    .tabs button:hover{background:rgba(255,255,255,.5)}
+    .html{background:var(--html)}.css{background:var(--css)}.javascript{background:var(--javascript)}
+    .python{background:var(--python)}.ruby{background:var(--ruby)}.php{background:var(--php)}
+    .c{background:var(--c)}.cpp{background:var(--cpp)}.java{background:var(--java)}
+    .csharp{background:var(--csharp)}.swift{background:var(--swift)}
+    @keyframes caer{to{transform:translateY(110vh) rotate(360deg);opacity:0;}}
+    .lluvia{position:fixed;top:-60px;width:40px;animation:caer 3s linear forwards;pointer-events:none;z-index:9999;}
+  </style>
+</head>
+<body>
+
+<!-- JUEGO -->
+<div id="juego">
+  <h2>🎮 Juego de Lenguajes</h2>
+  <input id="nombreInput" placeholder="Tu nombre">
+  <br><button onclick="iniciar()">Empezar</button>
+  <div id="pregunta" class="hidden"></div>
+  <div id="opciones" class="hidden"></div>
+  <div id="resultado"></div>
+</div>
+
+<!-- ENCICLOPEDIA (oculta al inicio) -->
+<div id="enciclopedia" class="hidden">
+  <div class="logos">
+    <img src="Enciclopedia/innovateam.jpg" alt="Logo 1">
+    <img src="Enciclopedia/logo1.png" alt="Logo 2">
+    <div class="logo-upload" onclick="document.getElementById('logoInput').click()">
+      <img id="uploadedLogo" alt="Tu logo">
+      <span id="uploadText">+</span>
+    </div>
+    <input type="file" id="logoInput" accept="image/*" style="display:none" onchange="loadLogo(event)">
+  </div>
+
+  <header>Enciclopedia de Lenguajes</header>
+  <input type="text" id="search" placeholder="Busca un lenguaje..." onkeyup="filterLanguages()">
+
+  <div class="section-title">Frontend Web</div>
+  <div class="container">
+    <div class="card html" data-name="html" onclick="openModal('html')"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="HTML"><h3>HTML</h3></div>
+    <div class="card css" data-name="css" onclick="openModal('css')"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" alt="CSS"><h3>CSS</h3></div>
+    <div class="card javascript" data-name="javascript" onclick="openModal('javascript')"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="JS"><h3>JavaScript</h3></div>
+  </div>
+
+  <div class="section-title">Backend y Scripting</div>
+  <div class="container">
+    <div class="card python" data-name="python" onclick="openModal('python')"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python"><h3>Python</h3></div>
+    <div class="card ruby" data-name="ruby" onclick="openModal('ruby')"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/ruby/ruby-original.svg" alt="Ruby"><h3>Ruby</h3></div>
+    <div class="card php" data-name="php" onclick="openModal('php')"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/php/php-original.svg" alt="PHP"><h3>PHP</h3></div>
+  </div>
+
+  <div class="section-title">Sistemas y General</div>
+  <div class="container">
+    <div class="card c" data-name="c" onclick="openModal('c')"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/c/c-original.svg" alt="C"><h3>C</h3></div>
+    <div class="card cpp" data-name="c++" onclick="openModal('cpp')"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg" alt="C++"><h3>C++</h3></div>
+    <div class="card java" data-name="java" onclick="openModal('java')"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="Java"><h3>Java</h3></div>
+    <div class="card csharp" data-name="c#" onclick="openModal('csharp')"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg" alt="C#"><h3>C#</h3></div>
+    <div class="card swift" data-name="swift" onclick="openModal('swift')"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/swift/swift-original.svg" alt="Swift"><h3>Swift</h3></div>
+  </div>
+
+  <div class="tabs">
+    <button>Inicio</button>
+    <button>Favoritos</button>
+    <button>Configuración</button>
+  </div>
+
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ========== JUEGO ========== */
+  const preguntas = [
+    {p:"¿Lenguaje para estilos web?",o:["CSS","Python","C","PHP"],r:"CSS"},
+    {p:"¿Lenguaje claro para ciencia de datos?",o:["Python","Ruby","C++","Swift"],r:"Python"},
+    {p:"¿Lenguaje de Apple para iOS?",o:["Swift","Kotlin","Java","Dart"],r:"Swift"},
+    {p:"¿Lenguaje en JVM muy empresarial?",o:["Java","C#","PHP","Ruby"],r:"Java"},
+    {p:"¿Extensión de C con POO?",o:["C++","C#","Python","Rust"],r:"C++"}
+  ];
+  let i = 0, ok = 0, n = "";
+
+  function iniciar() {
+    n = document.getElementById("nombreInput").value.trim() || "Amigo";
+    document.getElementById("nombreInput").style.display = "none";
+    document.querySelector("button").style.display = "none";
+    document.getElementById("pregunta").classList.remove("hidden");
+    document.getElementById("opciones").classList.remove("hidden");
+    mostrar();
+  }
+
+  function mostrar() {
+    if (i >= preguntas.length) { resumen(); return; }
+    const p = preguntas[i];
+    document.getElementById("pregunta").textContent = `${n}, pregunta ${i+1}: ${p.p}`;
+    const div = document.getElementById("opciones");
+    div.innerHTML = "";
+    p.o.forEach(op => {
+      const b = document.createElement("button");
+      b.textContent = op;
+      b.onclick = () => { if (op === p.r) ok++; i++; mostrar(); };
+      div.appendChild(b);
+    });
+  }
+
+  function resumen() {
+    const total = preguntas.length;
+    const msg = ok === total ? `¡Perfecto, ${n}! 🎉` : ok >= total * .7 ? `¡Bien, ${n}! 👏` : `Sigue, ${n} 💪`;
+    document.getElementById("juego").innerHTML = `<h2>Resultado</h2><p>${n}, acertaste ${ok} de ${total}<br><br>${msg}</p><button onclick="fin()">Ver Enciclopedia</button>`;
+  }
+
+  function fin() {
+    document.getElementById("juego").classList.add("hidden");
+    document.getElementById("enciclopedia").classList.remove("hidden");
+    lluvia();
+    setInterval(lluvia, 300);
+  }
+
+  function lluvia() {
+    const icons = [
+      "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg",
+      "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg",
+      "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg",
+      "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg",
+      "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg"
+    ];
+    const img = document.createElement("img");
+    img.src = icons[Math.floor(Math.random() * icons.length)];
+    img.className = "lluvia";
+    img.style.left = Math.random() * window.innerWidth + "px";
+    document.body.appendChild(img);
+    setTimeout(() => img.remove(), 3000);
+  }
+
+  /* ========== ENCICLOPEDIA ========== */
+  const data = {
+    html:{
+      titulo:"HTML (HyperText Markup Language)",
+      definicion:"Lenguaje de marcado estándar para crear la estructura de páginas web.",
+      caracteristicas:["Etiquetas semánticas","Accesibilidad ARIA","Soporte multimedia","Fácil de aprender","Trabaja con CSS y JS"],
+      usos:["Sitios web","PWA","Correos HTML","Documentación","Blogs"],
+      frameworks:["Ninguno","Pug","Emmet"],
+      empresas:["Google","Facebook","Amazon","Microsoft"],
+      imagen:"https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg",
+      extra:{
+        creado:"Tim Berners-Lee en el CERN (1991)",
+        curiosidad:"Fue el primer estándar web y sigue siendo la base de todo sitio.",
+        ejemplo:"<pre>&lt;h1&gt;Hola mundo&lt;/h1&gt;</pre>"
+      }
+    },
+    css:{
+      titulo:"CSS (Cascading Style Sheets)",
+      definicion:"Lenguaje de hojas de estilo que describe la presentación de un documento HTML.",
+      caracteristicas:["Diseño responsive","Animaciones","Variables","Compatibilidad progresiva","Preprocesadores"],
+      usos:["Diseño visual","Temas","Animaciones UI","Impresión","Apps móviles"],
+      frameworks:["Bootstrap","Tailwind","Bulma","Foundation"],
+      empresas:["Netflix","Airbnb","GitHub"],
+      imagen:"https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg",
+      extra:{
+        creado:"Håkon Wium Lie (1994)",
+        curiosidad:"CSS3 introdujo animaciones sin JavaScript.",
+        ejemplo:"<pre>h1 { color: red; }</pre>"
+      }
+    },
+    javascript:{
+      titulo:"JavaScript",
+      definicion:"Lenguaje interpretado, multiparadigma, para interactividad en el navegador.",
+      caracteristicas:["Asíncrono","Funciones de primera clase","Event-driven","NPM"],
+      usos:["Frontend","Backend","Apps móviles","Escritorio","IoT"],
+      frameworks:["React","Vue","Angular","Svelte"],
+      empresas:["Facebook","Netflix","PayPal"],
+      imagen:"https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg",
+      extra:{
+        creado:"Brendan Eich en Netscape (1995)",
+        curiosidad:"Se creó en solo 10 días.",
+        ejemplo:"<pre>console.log('Hola mundo');</pre>"
+      }
+    },
+    python:{
+      titulo:"Python",
+      definicion:"Lenguaje de alto nivel, claro y legible.",
+      caracteristicas:["Sintaxis simple","Tipado dinámico","Gran biblioteca","Multiparadigma"],
+      usos:["Ciencia de datos","IA","Web","Automatización"],
+      frameworks:["Django","Flask","FastAPI"],
+      empresas:["Instagram","Spotify","NASA"],
+      imagen:"https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg",
+      extra:{
+        creado:"Guido van Rossum (1991)",
+        curiosidad:"Su nombre proviene del grupo de comedia Monty Python.",
+        ejemplo:"<pre>print('Hola mundo')</pre>"
+      }
+    },
+    ruby:{
+      titulo:"Ruby",
+      definicion:"Lenguaje dinámico y orientado a objetos.",
+      caracteristicas:["Todo es objeto","Bloques","Metaprogramación"],
+      usos:["Web rápida","DevOps","Scripting"],
+      frameworks:["Rails","Sinatra"],
+      empresas:["GitHub","Airbnb","Shopify"],
+      imagen:"https://cdn.jsdelivr.net/gh/devicons/devicon/icons/ruby/ruby-original.svg",
+      extra:{
+        creado:"Yukihiro Matsumoto (1995)",
+        curiosidad:"Fue diseñado para hacer feliz al programador.",
+        ejemplo:"<pre>puts 'Hola mundo'</pre>"
+      }
+    },
+    php:{
+      titulo:"PHP",
+      definicion:"Lenguaje de scripting para desarrollo web.",
+      caracteristicas:["Integración HTML","Soporte DB","POO","JIT"],
+      usos:["Sitios dinámicos","CMS","e-commerce"],
+      frameworks:["Laravel","Symfony"],
+      empresas:["Facebook","WordPress","Slack"],
+      imagen:"https://cdn.jsdelivr.net/gh/devicons/devicon/icons/php/php-original.svg",
+      extra:{
+        creado:"Rasmus Lerdorf (1995)",
+        curiosidad:"Originalmente significaba Personal Home Page.",
+        ejemplo:"<pre><?php echo 'Hola mundo'; ?></pre>"
+      }
+    },
+    c:{
+      titulo:"C",
+      definicion:"Lenguaje de bajo nivel y alto rendimiento.",
+      caracteristicas:["Punteros","Portabilidad","Procedural"],
+      usos:["Sistemas operativos","Drivers","Compiladores"],
+      empresas:["Microsoft","Apple","Intel"],
+      imagen:"https://cdn.jsdelivr.net/gh/devicons/devicon/icons/c/c-original.svg",
+      extra:{
+        creado:"Dennis Ritchie en Bell Labs (1972)",
+        curiosidad:"Fue usado para re-escribir UNIX.",
+        ejemplo:"<pre>#include <stdio.h>\nint main() { printf(\"Hola mundo\"); return 0; }</pre>"
+      }
+    },
+    cpp:{
+      titulo:"C++",
+      definicion:"Extensión de C con POO y genéricos.",
+      caracteristicas:["POO","STL","RAII"],
+      usos:["Videojuegos","Gráficos","Software crítico"],
+      frameworks:["Qt","Boost"],
+      empresas:["Adobe","Chrome","Epic"],
+      imagen:"https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg",
+      extra:{
+        creado:"Bjarne Stroustrup (1985)",
+        curiosidad:"Su nombre fue inspirado por el operador ++.",
+        ejemplo:"<pre>#include <iostream>\nint main() { std::cout << \"Hola mundo\"; }</pre>"
+      }
+    },
+    java:{
+      titulo:"Java",
+      definicion:"Lenguaje portable y orientado a objetos.",
+      caracteristicas:["JVM","Garbage collection","Multihilo"],
+      usos:["Android","Empresas","Banca"],
+      frameworks:["Spring","Hibernate"],
+      empresas:["LinkedIn","Uber","eBay"],
+      imagen:"https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg",
+      extra:{
+        creado:"James Gosling en Sun Microsystems (1995)",
+        curiosidad:"Su logo original era una taza de café.",
+        ejemplo:"<pre>public class Main { public static void main(String[] args) { System.out.println(\"Hola mundo\"); } }</pre>"
+      }
+    },
+    csharp:{
+      titulo:"C#",
+      definicion:"Lenguaje moderno de Microsoft.",
+      caracteristicas:["Sintaxis clara","LINQ","Async"],
+      usos:["Escritorio","Web","Juegos","Azure"],
+      frameworks:[".NET","Xamarin"],
+      empresas:["Microsoft","Stack","Unity"],
+      imagen:"https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg",
+      extra:{
+        creado:"Anders Hejlsberg (2000)",
+        curiosidad:"Fue nombrado como la nota musical C# (Do sostenido).",
+        ejemplo:"<pre>Console.WriteLine(\"Hola mundo\");</pre>"
+      }
+    },
+    swift:{
+      titulo:"Swift",
+      definicion:"Lenguaje seguro de Apple.",
+      caracteristicas:["Optionals","Type inference","Memory safety"],
+      usos:["iOS","macOS","watchOS"],
+      frameworks:["SwiftUI","UIKit"],
+      empresas:["Apple","Airbnb","Slack"],
+      imagen:"https://cdn.jsdelivr.net/gh/devicons/devicon/icons/swift/swift-original.svg",
+      extra:{
+        creado:"Apple (2014)",
+        curiosidad:"Swift fue diseñado para reemplazar Objective-C.",
+        ejemplo:"<pre>print(\"Hola mundo\")</pre>"
+      }
+    }
+  };
+
+  function openModal(lang){
+    const info=data[lang];
+    if(!info) return;
+    document.getElementById('modal-body').innerHTML=`
+      <img src="${info.imagen}" alt="${info.titulo}" style="width:80px;height:auto;margin-bottom:15px;">
+      <h2>${info.titulo}</h2>
+      <p><strong>Definición:</strong> ${info.definicion}</p>
+      <p><strong>Características:</strong></p><ul>${info.caracteristicas.map(c=>`<li>${c}</li>`).join('')}</ul>
+      <p><strong>Usos:</strong></p><ul>${info.usos.map(u=>`<li>${u}</li>`).join('')}</ul>
+      <p><strong>Frameworks:</strong></p><ul>${info.frameworks.map(f=>`<li>${f}</li>`).join('')}</ul>
+      <p><strong>Empresas:</strong></p><ul>${info.empresas.map(e=>`<li>${e}</li>`).join('')}</ul>
+      <hr style="margin:20px 0;">
+      <p><strong>Creado por:</strong> ${info.extra.creado}</p>
+      <p><strong>Curiosidad:</strong> ${info.extra.curiosidad}</p>
+      <p><strong>Ejemplo:</strong></p>${info.extra.ejemplo}
+    `;
+    document.getElementById('modal').style.display='block';
+  }
+  function closeModal(){document.getElementById('modal').style.display='none';}
+  function filterLanguages(){
+    const input=document.getElementById('search').value.toLowerCase();
+    document.querySelectorAll('.card').forEach(card=>{
+      card.classList.toggle('hidden',!card.dataset.name.includes(input));
+    });
+  }
+  window.onclick=function(e){if(e.target==document.getElementById('modal')) closeModal();}
+
+  function loadLogo(event){
+    const file=event.target.files[0];
+    if(file){
+      const reader=new FileReader();
+      reader.onload=function(e){
+        const img=document.getElementById('uploadedLogo');
+        img.src=e.target.result;
+        img.style.display='block';
+        document.getElementById('uploadText').style.display='none';
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+</script>
+</body>
+</html>
